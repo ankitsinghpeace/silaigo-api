@@ -35,7 +35,10 @@ interface RazorpayConfig {
 export default (): Config => {
   const nodeEnv = process.env.NODE_ENV || 'development';
   const seedData: boolean = Boolean(process.env.SEED_DATA) || false;
-  const appPort = parseInt(process.env.APP_PORT || '3001', 10);
+  const appPort = parseInt(
+    process.env.PORT || process.env.APP_PORT || '3001',
+    10,
+  );
 
   const ddagent: DDAgentConfig = {
     service: process.env.DD_SERVICE_NAME || 'sgo-wbx-api',

@@ -16,7 +16,10 @@ export class AppConfigService {
   }
 
   get appPort(): number {
-    return this.configService.get<number>('APP_PORT') ?? 3001;
+    const port =
+      this.configService.get<string>('PORT') ??
+      this.configService.get<string>('APP_PORT');
+    return port ? parseInt(port, 10) : 3001;
   }
 
   get ddServiceName(): string {

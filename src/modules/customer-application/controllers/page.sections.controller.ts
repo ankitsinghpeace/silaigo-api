@@ -15,7 +15,7 @@ import {
   FileFieldsInterceptor,
   FileInterceptor,
 } from '@nestjs/platform-express';
-import { uploadFileToS3 } from 'src/utils/aws';
+import { uploadFile } from 'src/utils/storage';
 import { PermissionsGuard } from 'src/core/guards/permissions.guard';
 import { PermissionSubType, PermissionType } from 'core-db/enums';
 
@@ -81,6 +81,6 @@ export class PageSectionController {
     const image = files.file[0];
     const fileInfoBuffer = files.fileInfo[0].buffer;
     const jsonString = fileInfoBuffer.toString('utf8');
-    return uploadFileToS3(image, JSON.parse(JSON.stringify(jsonString)));
+    return uploadFile(image, JSON.parse(JSON.stringify(jsonString)));
   }
 }

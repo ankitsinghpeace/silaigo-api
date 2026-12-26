@@ -3,7 +3,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { IPageSection } from 'core-db/interface';
-import { generateUploadUrl } from 'src/utils/aws';
+import { generateUploadUrl } from 'src/utils/storage';
 import { ModelMetadata } from 'core-db/model.metadata';
 import { appCache } from 'src/utils/appCache';
 
