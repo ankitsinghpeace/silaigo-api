@@ -16,6 +16,12 @@ export class UpdateCategoryDto {
   @ApiPropertyOptional({ example: 'https://example.com/image.jpg' })
   imageUrl?: string;
 
+  @ApiPropertyOptional({ example: 'https://example.com/mobile-image.jpg' })
+  mImageUrl?: string;
+
+  @ApiPropertyOptional({ example: 'https://example.com/cover-image.jpg' })
+  coverImageUrl?: string;
+
   @ApiPropertyOptional({ example: 'Versatile kurtis crafted in luxurious fabrics.' })
   description?: string;
 
