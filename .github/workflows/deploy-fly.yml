@@ -1,11 +1,10 @@
 name: Deploy API to Fly.io
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
-  # Uncomment to deploy automatically on every push to main
-  # push:
-  #   branches:
-  #     - main
 
 jobs:
   deploy:
