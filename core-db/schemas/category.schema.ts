@@ -22,6 +22,11 @@ export const CategorySchema = new Schema({
   imageUrl: { type: String, required: true },
   mImageUrl: { type: String },
   coverImageUrl: { type: String },
+  audience: {
+    type: String,
+    enum: ['women', 'men', 'unisex'],
+    default: 'women',
+  },
   data: { type: Schema.Types.Mixed },
   description: { type: String },
   id: { type: Number, unique: true },

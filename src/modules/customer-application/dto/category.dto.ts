@@ -22,6 +22,9 @@ export class UpdateCategoryDto {
   @ApiPropertyOptional({ example: 'https://example.com/cover-image.jpg' })
   coverImageUrl?: string;
 
+  @ApiPropertyOptional({ example: 'men', enum: ['women', 'men', 'unisex'] })
+  audience?: 'women' | 'men' | 'unisex';
+
   @ApiPropertyOptional({ example: 'Versatile kurtis crafted in luxurious fabrics.' })
   description?: string;
 

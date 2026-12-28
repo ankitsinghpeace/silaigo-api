@@ -26,8 +26,27 @@ export class CategoryService {
     private readonly customizationOptionMappingModel: Model<ICustomizationOptionMapping>,
   ) {}
 
-  async getAllCategories() {
-    return this.categoryModel.find({}).lean();
+  async getAllCategories(audience?: 'women' | 'men' | 'unisex') {
+    if (!audience) {
+      return this.categoryModel.find({}).lean();
+    }
+
+    // 'unisex' categories appear in both men's and women's sections.
+    // Documents without an audience field are treated as women's.
+    const filter =
+      audience === 'women'
+        ? {
+            $or: [
+              { audience: 'women' },
+              { audience: 'unisex' },
+              { audience: { $exists: false } },
+            ],
+          }
+        : {
+            $or: [{ audience }, { audience: 'unisex' }],
+          };
+
+    return this.categoryModel.find(filter).lean();
   }
 
   async getCategoryDetails(categoryId: number) {

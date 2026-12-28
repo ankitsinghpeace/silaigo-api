@@ -6,6 +6,7 @@ import {
   Put,
   Post,
   Delete,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { CategoryService } from '../services/category.service';
@@ -19,8 +20,10 @@ export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 
   @Get()
-  async getAllCategories() {
-    return this.categoryService.getAllCategories();
+  async getAllCategories(
+    @Query('audience') audience?: 'women' | 'men' | 'unisex',
+  ) {
+    return this.categoryService.getAllCategories(audience);
   }
 
   @Get(':type')

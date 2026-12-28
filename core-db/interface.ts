@@ -70,6 +70,10 @@ export interface ICategory {
   isActive: boolean;
   isVisibleOnHomePage: boolean;
   imageUrl: string;
+  mImageUrl?: string;
+  coverImageUrl?: string;
+  audience?: 'women' | 'men' | 'unisex';
+  data?: any;
   description: string;
   label?: ICategoryLabel;
   rank: number;
