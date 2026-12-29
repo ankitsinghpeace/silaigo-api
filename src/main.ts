@@ -6,7 +6,9 @@ import { AppInterceptor } from './core/Interceptors/app.interceptor';
 import { AppConfigService } from './modules/config/app-config.service';
 import * as dotenv from 'dotenv';
 import * as cookieParser from 'cookie-parser';
-dotenv.config();
+dotenv.config({
+  path: [`.env.${process.env.NODE_ENV || 'development'}`, '.env'],
+});
 
 import * as express from 'express';
 import * as compression from 'compression';

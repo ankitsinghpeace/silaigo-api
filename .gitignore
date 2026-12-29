@@ -43,6 +43,8 @@ lerna-debug.log*
 .temp
 .tmp
 .env
+.env.development
+.env.production
 # Runtime data
 pids
 *.pid
