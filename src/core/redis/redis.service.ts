@@ -55,6 +55,25 @@ export class RedisService implements OnModuleDestroy {
     await this.redisClient.del(key);
   }
 
+  async delByPattern(pattern: string): Promise<number> {
+    let cursor = '0';
+    let deleted = 0;
+    do {
+      const [nextCursor, keys] = await this.redisClient.scan(
+        cursor,
+        'MATCH',
+        pattern,
+        'COUNT',
+        200,
+      );
+      cursor = nextCursor;
+      if (keys.length > 0) {
+        deleted += await this.redisClient.del(...keys);
+      }
+    } while (cursor !== '0');
+    return deleted;
+  }
+
   async incr(key: string): Promise<number> {
     return await this.redisClient.incr(key);
   }

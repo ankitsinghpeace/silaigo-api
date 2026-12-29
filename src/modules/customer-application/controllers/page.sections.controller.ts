@@ -18,6 +18,11 @@ import {
 import { uploadFile } from 'src/utils/storage';
 import { PermissionsGuard } from 'src/core/guards/permissions.guard';
 import { PermissionSubType, PermissionType } from 'core-db/enums';
+import {
+  Cacheable,
+  CacheEvict,
+  HttpCacheInterceptor,
+} from 'src/core/Interceptors/http-cache.interceptor';
 
 interface FileInfo {
   resourceName: string;
@@ -35,26 +40,31 @@ const pageSectionsPermissions = [
 ]
 
 @Controller('page-sections')
+@UseInterceptors(HttpCacheInterceptor)
 export class PageSectionController {
   constructor(private readonly pageSectionService: PageSectionService) { }
 
   @Get('/homepage')
+  @Cacheable(300)
   async getHomepageData() {
     return this.pageSectionService.getCompleteHomePage();
   }
 
   @Get('/navbar')
+  @Cacheable(300)
   async getNavbarData() {
     return this.pageSectionService.getNavbarData();
   }
 
   @Get(':type')
+  @Cacheable(300)
   async getSectionByType(@Param('type') type: string) {
     return this.pageSectionService.findSectionByType(type);
   }
 
   @Put(':type')
   @UseGuards(PermissionsGuard(pageSectionsPermissions))
+  @CacheEvict('/page-sections')
   async updateSectionByType(@Param('type') type: string, @Body() body: any) {
     return this.pageSectionService.updateSectionByType(type, body);
   }

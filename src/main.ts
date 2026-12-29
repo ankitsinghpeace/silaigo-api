@@ -9,6 +9,7 @@ import * as cookieParser from 'cookie-parser';
 dotenv.config();
 
 import * as express from 'express';
+import * as compression from 'compression';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import * as morgan from 'morgan';
@@ -17,6 +18,10 @@ import { GlobalExceptionFilter } from './core/Interceptors/app.exception';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService: AppConfigService = app.get(AppConfigService);
+
+  // Fly.io sits behind a proxy — trust one hop so rate limiting and
+  // client IP detection use the real X-Forwarded-For address.
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
 
   // Enable CORS
   app.enableCors({
@@ -38,6 +43,9 @@ async function bootstrap() {
   // Set a JSON body size limit
   app.use(express.json({ limit: '50mb' }));
   app.use(cookieParser());
+
+  // Gzip JSON responses
+  app.use(compression());
 
   // Apply global interceptor
   app.useGlobalInterceptors(new AppInterceptor());

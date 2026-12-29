@@ -142,12 +142,66 @@ export class CustomizationsService {
     return options;
   }
 
-  async getCustomizationTypesList() {
-    const options = await this.customizationsModel.find({}).select({type: 1, rank: 1}).lean();
-    const data = options.sort((a, b) => a.rank - b.rank).map((option: any) => {
-      return option.type;
-    });
-    return data;
+  async getCustomizationTypesList(categoryId?: string, subCategoryId?: string) {
+    const getAllTypes = async () => {
+      const options = await this.customizationsModel.find({}).select({type: 1, rank: 1}).lean();
+      return options.sort((a, b) => a.rank - b.rank).map((option: any) => {
+        return option.type;
+      });
+    };
+
+    if (!categoryId) {
+      return getAllTypes();
+    }
+
+    let catObjectId: any = null;
+    if (/^[0-9a-fA-F]{24}$/.test(categoryId)) {
+      catObjectId = new ObjectId(categoryId);
+    } else {
+      const numericId = Number(categoryId);
+      if (!isNaN(numericId)) {
+        const category = await this.categoryModel
+          .findOne({ id: numericId })
+          .select({ _id: 1 })
+          .lean();
+        if (category) {
+          catObjectId = category._id;
+        }
+      }
+    }
+    if (!catObjectId) {
+      return [];
+    }
+
+    const mappings = await this.customizationOptionsMappingModel
+      .find({ categoryId: catObjectId })
+      .select({ customizationType: 1, subCategoryIds: 1 })
+      .lean();
+
+    // Categories without any mapping keep the legacy behaviour: all types apply.
+    if (mappings.length === 0) {
+      return getAllTypes();
+    }
+
+    const applicable = mappings.filter((mapping: any) =>
+      !subCategoryId ||
+      !mapping.subCategoryIds?.length ||
+      mapping.subCategoryIds.some((id: any) => id.toString() === subCategoryId),
+    );
+
+    const typeNames = [...new Set(applicable.map((mapping: any) => mapping.customizationType))];
+    if (typeNames.length === 0) {
+      return [];
+    }
+
+    const docs = await this.customizationsModel
+      .find({ type: { $in: typeNames } })
+      .select({ type: 1, rank: 1 })
+      .lean();
+
+    return docs
+      .sort((a: any, b: any) => a.rank - b.rank)
+      .map((doc: any) => doc.type);
   }
 
   async updateCustomizationRank(body:{type:string,rank:number}){
